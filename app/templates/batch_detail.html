@@ -1,0 +1,52 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Batch: {{ batch.name }}</h1>
+  <a class="btn" href="{{ url_for('generate', project_id=batch.project_id) }}">New Batch</a>
+</div>
+
+<div class="card">
+  <div class="card-sub">Status: {{ batch.status }}</div>
+  <div class="downloads">
+    {% if output_files.pdf %}
+      <a class="btn" href="{{ output_files.pdf }}">Download PDF</a>
+    {% endif %}
+    {% if output_files.pptx %}
+      <a class="btn" href="{{ output_files.pptx }}">Download PPTX</a>
+    {% endif %}
+    {% if output_files.zip %}
+      <a class="btn" href="{{ output_files.zip }}">Download ZIP</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3>Items</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Row</th>
+          <th>Status</th>
+          <th>PNG</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.row_index }}</td>
+            <td>{{ item.status }}</td>
+            <td>
+              {% if item.output_png_path %}
+                <a href="{{ url_for('download_export', batch_id=batch.id, filename='png/' ~ item.output_png_path.split('/')[-1]) }}">Download</a>
+              {% endif %}
+            </td>
+            <td>{{ item.error_message or '' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

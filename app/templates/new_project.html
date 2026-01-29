@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h1>New Project</h1>
+<form class="form" method="post" enctype="multipart/form-data">
+  <label>
+    Project Name
+    <input type="text" name="name" required />
+  </label>
+  <label>
+    Template Image (PNG/JPG)
+    <input type="file" name="template" accept="image/png,image/jpeg" required />
+  </label>
+  <button class="btn primary" type="submit">Create Project</button>
+</form>
+{% endblock %}

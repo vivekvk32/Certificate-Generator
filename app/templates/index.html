@@ -1,0 +1,27 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Projects</h1>
+  <a class="btn primary" href="{{ url_for('new_project') }}">New Project</a>
+</div>
+
+{% if projects %}
+  <div class="project-grid">
+    {% for project in projects %}
+      <div class="card">
+        <div class="card-title">{{ project.name }}</div>
+        <div class="card-sub">Created {{ project.created_at }}</div>
+        <div class="card-actions">
+          <a class="btn" href="{{ url_for('editor', project_id=project.id) }}">Open Editor</a>
+          <a class="btn" href="{{ url_for('generate', project_id=project.id) }}">Generate Certificates</a>
+          <form method="post" action="{{ url_for('delete_project', project_id=project.id) }}" onsubmit="return confirm('Delete this project?');">
+            <button class="btn danger" type="submit">Delete Project</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No projects yet. Create one to get started.</p>
+{% endif %}
+{% endblock %}

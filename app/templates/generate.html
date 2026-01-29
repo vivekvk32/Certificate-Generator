@@ -1,0 +1,72 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Generate: {{ project.name }}</h1>
+  <a class="btn" href="{{ url_for('editor', project_id=project.id) }}">Back to Editor</a>
+</div>
+
+<div class="generate">
+  <section class="card">
+    <h3>Upload Excel</h3>
+    {% if placeholders %}
+      <a class="btn" href="{{ url_for('excel_template', project_id=project.id) }}">Download Blank Excel Template</a>
+    {% else %}
+      <div class="alert">Add placeholders in the editor to download a blank Excel template.</div>
+    {% endif %}
+    <form class="form" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="preview" />
+      <label>
+        Excel File (.xlsx)
+        <input type="file" name="excel" accept=".xlsx" required />
+      </label>
+      <button class="btn primary" type="submit">Preview</button>
+    </form>
+  </section>
+
+  {% if missing_cols %}
+    <div class="alert">Missing columns: {{ missing_cols | join(', ') }}</div>
+  {% endif %}
+
+  {% if preview_rows %}
+  <section class="card">
+    <h3>Preview (first 10 rows)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {% for col in preview_columns %}
+              <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in preview_rows %}
+            <tr>
+              {% for col in preview_columns %}
+                <td>{{ row[col] }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Create Batch</h3>
+    <form class="form" method="post">
+      <input type="hidden" name="action" value="generate" />
+      <input type="hidden" name="excel_temp" value="{{ excel_temp }}" />
+      <label>
+        Batch Name
+        <input type="text" name="batch_name" placeholder="January Certificates" />
+      </label>
+      <label class="inline">
+        <input type="checkbox" name="strict_mode" /> Strict mode (fail rows with missing values)
+      </label>
+      <button class="btn primary" type="submit">Generate</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

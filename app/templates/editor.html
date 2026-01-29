@@ -1,0 +1,202 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1>Editor: {{ project.name }}</h1>
+  <a class="btn" href="{{ url_for('generate', project_id=project.id) }}">Generate Certificates</a>
+</div>
+
+<div class="editor">
+  <div class="editor-canvas">
+    <div class="toolbar">
+      <button class="btn primary" id="addPlaceholderBtn" type="button">Add Placeholder</button>
+      <button class="btn" id="saveLayoutBtn" type="button">Save Layout</button>
+      <span id="saveStatus" class="status"></span>
+    </div>
+
+    <div class="hint">
+      <strong>How to use:</strong> Click a placeholder to edit it in the right panel. Drag to move, drag the corner to resize.
+      Keys must be unique and match your Excel column headers.
+    </div>
+
+    <div id="addPanel" class="card hidden">
+      <div class="modal-header">
+        <h3>Add Placeholder</h3>
+        <button class="icon-btn" type="button" id="closeAddPanel" aria-label="Close">×</button>
+      </div>
+      <div id="modalError" class="modal-error hidden"></div>
+      <div class="form">
+        <label>
+          Placeholder Key
+          <input type="text" id="newKey" placeholder="NAME" />
+        </label>
+        <label>
+          Sample Text
+          <input type="text" id="newSample" placeholder="Sample" />
+        </label>
+        <label>
+          Default Font Family
+          <select id="newFontFamily">
+            {% for font in fonts %}
+              <option value="{{ font }}">{{ font }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="grid-2">
+          <label>
+            Font Size
+            <input type="number" id="newFontSize" value="48" />
+          </label>
+          <label>
+            Font Color
+            <input type="color" id="newFontColor" value="#000000" />
+          </label>
+        </div>
+        <label>
+          Alignment
+          <select id="newAlignment">
+            <option value="left">Left</option>
+            <option value="center">Center</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button class="btn" id="cancelModal" type="button">Cancel</button>
+          <button class="btn primary" id="confirmModal" type="button">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="template-wrapper">
+      <img id="templateImage" src="{{ template_url }}" alt="Template" />
+      <div id="overlay"></div>
+    </div>
+
+    <div class="preview-panel">
+      <h3>Preview using sample row</h3>
+      <div id="sampleInputs" class="sample-inputs"></div>
+    </div>
+  </div>
+
+  <aside class="editor-panel">
+    <h3>Placeholder Properties</h3>
+    <button class="btn" id="previewToggle" type="button">Preview</button>
+    <div id="noSelection">Select a placeholder to edit its properties.</div>
+    <div id="properties" class="properties hidden">
+      <label>
+        Key
+        <input type="text" id="propKey" />
+      </label>
+      <div class="grid-2">
+        <label>
+          X
+          <input type="number" id="propX" />
+        </label>
+        <label>
+          Y
+          <input type="number" id="propY" />
+        </label>
+        <label>
+          Width
+          <input type="number" id="propW" />
+        </label>
+        <label>
+          Height
+          <input type="number" id="propH" />
+        </label>
+      </div>
+
+      <label>
+        Font Family
+        <select id="propFontFamily">
+          {% for font in fonts %}
+            <option value="{{ font }}">{{ font }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="grid-2">
+        <label>
+          Font Size
+          <div class="range-row">
+            <input type="number" id="propFontSize" min="6" />
+            <input type="range" id="propFontSizeRange" min="6" max="200" />
+          </div>
+        </label>
+        <label>
+          Color
+          <input type="color" id="propFontColor" />
+        </label>
+      </div>
+
+      <div class="inline-group">
+        <label><input type="checkbox" id="propBold" /> Bold</label>
+        <label><input type="checkbox" id="propItalic" /> Italic</label>
+        <label><input type="checkbox" id="propUnderline" /> Underline</label>
+      </div>
+
+      <label>
+        Alignment
+        <select id="propAlignment">
+          <option value="left">Left</option>
+          <option value="center">Center</option>
+          <option value="right">Right</option>
+        </select>
+      </label>
+
+      <label>
+        Wrap
+        <select id="propWrap">
+          <option value="true">On</option>
+          <option value="false">Off</option>
+        </select>
+      </label>
+
+      <label>
+        Fit Mode
+        <select id="propFitMode">
+          <option value="none">None</option>
+          <option value="shrink">Shrink-to-fit</option>
+        </select>
+      </label>
+
+      <label>
+        Line Spacing
+        <input type="number" step="0.1" min="1" max="3" id="propLineSpacing" />
+      </label>
+
+      <label>
+        Transform
+        <select id="propTransform">
+          <option value="none">None</option>
+          <option value="upper">Uppercase</option>
+          <option value="lower">Lowercase</option>
+          <option value="title">Title Case</option>
+        </select>
+      </label>
+
+      <label>
+        Prefix
+        <input type="text" id="propPrefix" />
+      </label>
+
+      <label>
+        Suffix
+        <input type="text" id="propSuffix" />
+      </label>
+
+      <label>
+        Sample Text
+        <input type="text" id="propSample" />
+      </label>
+
+      <button class="btn danger" id="deletePlaceholderBtn" type="button">Delete Placeholder</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  window.PROJECT_ID = {{ project.id }};
+  window.FONT_FAMILIES = {{ fonts | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}
